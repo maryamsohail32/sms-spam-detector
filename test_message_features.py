@@ -1,44 +1,35 @@
-"""Tests for message_features."""
+"""Tests for message_features.message_features."""
 
 import pytest
 
-from message_features import (
-	caps_ratio,
-	contains_url,
-	count_digits,
-	count_exclamations,
-	extract_features,
-)
+from message_features import message_features
 
 
-@pytest.mark.parametrize(
-	"message",
-	["see https://example.com", "see HTTP://example.com", "see www.example.com"],
-)
-def test_contains_url_detects_common_url_forms(message):
-	assert contains_url(message) is True
+def test_spam_like_message_features():
+	features = message_features(
+		"WIN now!!! visit www.example.com call 03001234567"
+	)
+	assert features["length"] == 49
+	assert features["word_count"] == 6
+	assert features["url_count"] == 1
+	assert features["phone_count"] == 1
+	assert features["digit_count"] == 11
+	assert features["exclamation_count"] == 3
+	assert features["uppercase_ratio"] == pytest.approx(3 / 28)
 
 
-@pytest.mark.parametrize("message", ["see you at home", None, 123])
-def test_contains_url_rejects_plain_and_non_string_input(message):
-	assert contains_url(message) is False
+def test_empty_and_none_messages_have_zero_features():
+	for value in ("", None):
+		features = message_features(value)
+		assert features["length"] == 0
+		assert features["word_count"] == 0
+		assert features["url_count"] == 0
+		assert features["phone_count"] == 0
+		assert features["uppercase_ratio"] == 0.0
 
 
-def test_counts_and_caps_ratio():
-	assert count_digits("call 0300-123") == 7
-	assert count_digits(None) == 0
-	assert count_exclamations("Win now!!!") == 3
-	assert caps_ratio("AbC") == pytest.approx(2 / 3)
-	assert caps_ratio("123 !!!") == 0.0
-	assert caps_ratio(None) == 0.0
-
-
-def test_extract_features_returns_all_signals():
-	assert extract_features("Call 123!!") == {
-		"length": 10,
-		"digit_count": 3,
-		"exclamation_count": 2,
-		"caps_ratio": 0.25,
-		"has_url": False,
-	}
-	assert extract_features(None)["length"] == 0
+def test_plain_message_has_no_url_or_phone_signal():
+	features = message_features("See you at home")
+	assert features["url_count"] == 0
+	assert features["phone_count"] == 0
+	assert features["digit_count"] == 0
