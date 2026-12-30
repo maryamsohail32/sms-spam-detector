@@ -21,6 +21,7 @@ def message_features(text):
         "phone_count": len(_PHONE.findall(text)),
         "digit_count": sum(c.isdigit() for c in text),
         "exclamation_count": text.count("!"),
+        "currency_count": sum(text.count(s) for s in ("£", "$", "€")),
         "uppercase_ratio": (
             sum(c.isupper() for c in letters) / len(letters) if letters else 0.0
         ),
